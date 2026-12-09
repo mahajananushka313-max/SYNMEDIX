@@ -1,7 +1,9 @@
+
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronDown, LogOut, Settings, Shield } from 'lucide-react';
 import type { UserRole } from '../../config/navigation';
+import { authService } from '../../services/authService';
 
 interface UserProfileMenuProps {
   role: UserRole;
@@ -18,6 +20,15 @@ const ROLES: UserRole[] = [
 export function UserProfileMenu({ role, onRoleChange }: UserProfileMenuProps) {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
+  const session = authService.getSession();
+  const email = session?.email ?? 'User';
+  const initials = email.slice(0, 2).toUpperCase();
+
+  const handleSignOut = () => {
+    authService.signOut();
+    setOpen(false);
+    navigate('/login', { replace: true });
+  };
 
   return (
     <div style={{ position: 'relative' }}>
@@ -48,11 +59,15 @@ export function UserProfileMenu({ role, onRoleChange }: UserProfileMenuProps) {
             justifyContent: 'center',
           }}
         >
-          DR
+          {initials}
         </span>
         <div style={{ textAlign: 'left', lineHeight: 1.2 }}>
-          <div style={{ fontSize: '0.8125rem', fontWeight: 600, color: 'var(--color-text-primary)' }}>Dr. Elena Vance</div>
-          <div style={{ fontSize: '0.6875rem', color: 'var(--color-text-secondary)' }}>{role}</div>
+          <div style={{ fontSize: '0.8125rem', fontWeight: 600, color: 'var(--color-text-primary)' }}>
+            {email}
+          </div>
+          <div style={{ fontSize: '0.6875rem', color: 'var(--color-text-secondary)' }}>
+            {role}
+          </div>
         </div>
         <ChevronDown size={14} color="var(--color-text-secondary)" />
       </button>
@@ -73,8 +88,9 @@ export function UserProfileMenu({ role, onRoleChange }: UserProfileMenuProps) {
           }}
         >
           <div style={{ padding: '0.4rem 0.6rem', fontSize: '0.7rem', fontWeight: 700, color: 'var(--color-text-secondary)' }}>
-            SWITCH ROLE (PREVIEW)
+            SWITCH ROLE (PREVIEW ONLY)
           </div>
+
           {ROLES.map((r) => (
             <button
               key={r}
@@ -128,7 +144,7 @@ export function UserProfileMenu({ role, onRoleChange }: UserProfileMenuProps) {
           </button>
 
           <button
-            onClick={() => setOpen(false)}
+            onClick={handleSignOut}
             style={{
               width: '100%',
               display: 'flex',
